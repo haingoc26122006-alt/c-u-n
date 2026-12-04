@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài 1: Simple Sentences (Câu Đơn - 30 Câu) - Ms Ngoc Hai FTU</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary-bg-1: #8854C0;
+            --primary-bg-2: #FDCB6E;
+            --primary-bg-3: #00C9A7;
+            --primary-bg-4: #FF7675;
+            --correct-color: #00D26A;
+            --correct-shadow: #00A352;
+            --wrong-color: #FF4757;
+            --wrong-shadow: #D63031;
+            --selected-color: #6C5CE7;
+            --selected-shadow: #4834D4;
+            --card-bg: rgba(255, 255, 255, 0.96);
+            --text-color: #2D3436;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(-45deg, #8854C0, #FDCB6E, #00C9A7, #FF7675, #6C5CE7);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            position: relative;
+            padding: 20px 10px;
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><text x="15" y="35" font-size="22" opacity="0.32">⭐</text><text x="75" y="25" font-size="24" opacity="0.32">🌸</text><text x="95" y="85" font-size="20" opacity="0.32">🍓</text><text x="25" y="95" font-size="24" opacity="0.32">🐱</text><text x="60" y="60" font-size="22" opacity="0.32">☁️</text></svg>');
+            background-repeat: repeat;
+            mix-blend-mode: overlay;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 880px;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 10px 18px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+            border: 3px solid #FFF;
+        }
+
+        h1 {
+            font-size: 1.02rem;
+            font-weight: 900;
+            color: #6C5CE7;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .sub-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #0984E3;
+            margin-top: 2px;
+        }
+
+        .teacher-tag {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #D63031;
+            background: #FFEAA7;
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 10px;
+            border: 2px solid #FDCB6E;
+            margin-top: 4px;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #FFF;
+            padding: 11px 18px;
+            border-radius: 18px;
+            box-shadow: 0 5px 0px #DFE6E9;
+            font-weight: 800;
+            font-size: 0.92rem;
+            position: sticky;
+            top: 10px;
+            z-index: 50;
+        }
+
+        .progress-container {
+            flex-grow: 1;
+            margin: 0 14px;
+            background: #DFE6E9;
+            height: 14px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00C9A7, #00D26A);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .filter-bar {
+            display: none;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-bar.active {
+            display: flex;
+        }
+
+        .filter-btn {
+            background: #FFF;
+            border: 3px solid #CBD5E1;
+            border-bottom: 5px solid #94A3B8;
+            border-radius: 14px;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #475569;
+            cursor: pointer;
+        }
+
+        .filter-btn.active {
+            background: #6C5CE7;
+            border-color: #6C5CE7;
+            border-bottom-color: #4834D4;
+            color: #FFF;
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            border-radius: 22px;
+            padding: 22px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border: 4px solid #FFF;
+            transition: transform 0.2s, opacity 0.3s;
+        }
+
+        .question-card.hidden {
+            display: none;
+        }
+
+        .card-header-badge {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .badge-group {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .question-number {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #0984E3;
+            background: #E1F5FE;
+            padding: 3px 10px;
+            border-radius: 10px;
+        }
+
+        .level-indicator {
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 8px;
+            text-transform: uppercase;
+        }
+
+        .level-easy { background: #E8F5E9; color: #2E7D32; }
+        .level-medium { background: #FFF3E0; color: #EF6C00; }
+        .level-hard { background: #FFEBEE; color: #C62828; }
+
+        .status-badge {
+            display: none;
+            font-size: 0.82rem;
+            font-weight: 900;
+            padding: 3px 10px;
+            border-radius: 10px;
+        }
+
+        .status-badge.correct {
+            display: inline-block;
+            background: #D1FAE5;
+            color: #059669;
+        }
+
+        .status-badge.wrong {
+            display: inline-block;
+            background: #FEE2E2;
+            color: #DC2626;
+        }
+
+        .question-text {
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: #2D3436;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 10px;
+        }
+
+        .option-btn {
+            background: #FFFFFF;
+            border: 3px solid #E2E8F0;
+            border-bottom: 6px solid #CBD5E1;
+            border-radius: 16px;
+            padding: 12px 14px;
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: #475569;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            outline: none;
+        }
+
+        .option-btn:hover:not(.locked) {
+            transform: scale(1.02) translateY(-2px);
+            border-color: #C7D2FE;
+            background: #F5F3FF;
+        }
+
+        .option-btn:active:not(.locked) {
+            transform: translateY(2px);
+            border-bottom-width: 3px;
+        }
+
+        .option-prefix {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: #F1F5F9;
+            color: #64748B;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        .option-btn.selected {
+            background-color: var(--selected-color) !important;
+            border-color: var(--selected-color) !important;
+            border-bottom-color: var(--selected-shadow) !important;
+            color: #FFFFFF !important;
+        }
+
+        .option-btn.selected .option-prefix {
+            background: rgba(255, 255, 255, 0.3);
+            color: #FFF;
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct-color) !important;
+            border-color: var(--correct-color) !important;
+            border-bottom-color: var(--correct-shadow) !important;
+            color: #FFFFFF !important;
+        }
+
+        .option-btn.correct .option-prefix { background: rgba(255, 255, 255, 0.3); color: #FFF; }
+
+        .option-btn.wrong {
+            background-color: var(--wrong-color) !important;
+            border-color: var(--wrong-color) !important;
+            border-bottom-color: var(--wrong-shadow) !important;
+            color: #FFFFFF !important;
+        }
+
+        .option-btn.wrong .option-prefix { background: rgba(255, 255, 255, 0.3); color: #FFF; }
+
+        .explanation-box {
+            display: none;
+            margin-top: 16px;
+            padding: 16px;
+            background: #F0FDF4;
+            border: 2px dashed #00C9A7;
+            border-radius: 16px;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .explanation-box.active { display: block; }
+
+        .explanation-title {
+            font-size: 0.98rem;
+            font-weight: 900;
+            color: #059669;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+            border-bottom: 2px solid #A7F3D0;
+            padding-bottom: 4px;
+        }
+
+        .exp-section { margin-bottom: 6px; font-size: 0.9rem; line-height: 1.5; }
+        .exp-section strong { color: #065F46; }
+
+        .exp-options-list { list-style: none; margin: 4px 0; padding-left: 6px; }
+        .exp-options-list li { margin-bottom: 3px; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .shake-card {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .submit-btn-container { text-align: center; margin: 10px 0 30px; }
+
+        .submit-btn {
+            background: linear-gradient(180deg, #FF7675 0%, #D63031 100%);
+            color: white;
+            font-size: 1.15rem;
+            font-weight: 900;
+            padding: 14px 34px;
+            border: none;
+            border-radius: 22px;
+            box-shadow: 0 7px 0 #B22222, 0 10px 18px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+        }
+
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 9px 0 #B22222, 0 12px 22px rgba(0,0,0,0.25); }
+        .submit-btn:active { transform: translateY(3px); box-shadow: 0 4px 0 #B22222, 0 5px 8px rgba(0,0,0,0.2); }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.65);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.active { display: flex; animation: fadeIn 0.3s ease; }
+
+        .modal-card {
+            background: #FFF;
+            border-radius: 26px;
+            padding: 28px 18px;
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            border: 6px solid #FDCB6E;
+        }
+
+        .modal-icon { font-size: 3.5rem; margin-bottom: 6px; }
+        .modal-title { font-size: 1.35rem; font-weight: 900; color: #6C5CE7; margin-bottom: 6px; }
+        .score-display { font-size: 2.5rem; font-weight: 900; color: #00C9A7; margin: 8px 0; }
+        .feedback-text { font-size: 0.98rem; font-weight: 700; color: #2D3436; margin-bottom: 18px; line-height: 1.45; }
+
+        .modal-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+        .modal-btn {
+            border: none;
+            padding: 10px 18px;
+            font-size: 0.92rem;
+            font-weight: 800;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+
+        .modal-btn:hover { transform: translateY(-2px); }
+        .btn-view-all { background: #00C9A7; color: #FFF; box-shadow: 0 4px 0 #00A352; }
+        .btn-view-wrong { background: #FF7675; color: #FFF; box-shadow: 0 4px 0 #D63031; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Bài 1: Simple Sentences (Câu Đơn - 30 Câu)</h1>
+            <div class="sub-title">Ôn tập & Mở rộng: Một mệnh đề độc lập (S V / S V and V / S1 and S2 V)</div>
+            <div class="teacher-tag">Giáo viên tạo: Ms Ngoc Hai FTU</div>
+        </header>
+
+        <div class="stats-bar">
+            <span id="statsLabel">📝 Tiến độ làm bài</span>
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <span id="progressText">0/30</span>
+        </div>
+
+        <div class="filter-bar" id="filterBar">
+            <button class="filter-btn active" id="btnFilterAll" onclick="filterQuestionsResult('all')">👁️ Xem toàn bộ 30 câu (<span id="totalVisibleCount">30</span>)</button>
+            <button class="filter-btn" id="btnFilterWrong" onclick="filterQuestionsResult('wrong')">❌ Chỉ xem các câu làm sai (<span id="wrongCount">0</span>)</button>
+        </div>
+
+        <div id="quizContainer"></div>
+
+        <div class="submit-btn-container" id="submitContainer">
+            <button class="submit-btn" id="submitBtn">🎉 Nộp Bài &amp; Chấm Điểm</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="scoreModal">
+        <div class="modal-card">
+            <div class="modal-icon" id="modalIcon">🏆</div>
+            <div class="modal-title" id="modalTitle">Hoàn thành bài kiểm tra 30 câu!</div>
+            <div class="score-display" id="scoreDisplay">0/30</div>
+            <div class="feedback-text" id="feedbackText">Tuyệt vời!</div>
+            <div class="modal-actions">
+                <button class="modal-btn btn-view-wrong" onclick="reviewWrongAnswers()">🔍 Xem câu làm sai</button>
+                <button class="modal-btn btn-view-all" onclick="reviewAllAnswers()">📖 Xem toàn bộ lời giải chi tiết</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new AudioCtx();
+        }
+
+        function playSound(type) {
+            try {
+                initAudio();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                if (type === 'correct') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(1046.50, audioCtx.currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.3);
+                } else if (type === 'wrong') {
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(300, now);
+                    osc.frequency.setValueAtTime(250, now + 0.12);
+                    osc.frequency.setValueAtTime(200, now + 0.24);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(now + 0.4);
+                }
+            } catch (e) { console.log("Audio API Error"); }
+        }
+
+        const quizDataRaw = [
+    {
+        "level": "easy",
+        "levelLabel": "Part 1: Cơ bản",
+        "q": "Which of the following is a SIMPLE sentence?",
+        "options": [
+            "He has been working for the same company for over ten years.",
+            "She studied hard, but she didn't pass the exam.",
+            "When I was small, I wanted to become a doctor.",
+            "If you work hard, you will be promoted."
+        ],
+        "answer": "He has been working for the same company for over ten years.",
+        "exp": {
+            "translations": [
+                "A. He has been working for the same company for over ten years. (Câu đơn: 1 mệnh đề độc lập S + V)",
+                "B. She studied hard, but she didn't pass the exam. (Câu ghép: 2 mệnh đề độc lập nối bởi 'but')",
+                "C. When I was small, I wanted to become a doctor. (Câu phức: chứa mệnh đề trạng ngữ 'When')",
+                "D. If you work hard, you will be promoted. (Câu phức: chứa mệnh đề điều kiện 'If')"
+            ],
+            "sentenceTrans": "Anh ấy đã làm việc cho cùng một công ty trong hơn mười năm. (Ví dụ chuẩn trong sách)",
+            "whyCorrect": "Chọn A vì câu chỉ gồm duy nhất một mệnh đề độc lập (Chủ ngữ 'He' + Động từ 'has been working') diễn đạt một ý trọn vẹn.",
+            "whyWrong": "B là câu ghép (dùng liên từ kết hợp 'but'); C và D là câu phức (dùng liên từ phụ thuộc 'When' và 'If')."
+        }
+    },
+    {
+        "level": "easy",
+        "levelLabel": "Part 1: Cơ bản",
+        "q": "My younger brother ______ football in the park every afternoon.",
+        "options": [
+            "plays",
+            "and he plays",
+            "because he plays",
+            "although he plays"
+        ],
+        "answer": "plays",
+        "exp": {
+            "translations": [
+                "A. plays: chơi (tạo thành câu đơn S + V)",
+                "B. and he plays: và anh ấy chơi (sai cấu trúc vì thiếu vế trước)",
+                "C. because he plays: bởi vì anh ấy chơi (tạo mệnh đề phụ thuộc chưa hoàn chỉnh)",
+                "D. although he plays: mặc dù anh ấy chơi (tạo mệnh đề phụ thuộc chưa hoàn chỉnh)"
+            ],
+            "sentenceTrans": "Em trai tôi chơi bóng đá ở công viên mỗi buổi chiều.",
+            "whyCorrect": "Chọn A để tạo thành câu đơn hoàn chỉnh gồm 1 chủ ngữ ('My younger brother') và 1 động từ chia thì hiện tại đơn ('plays').",
+            "whyWrong": "B, C, D đều đưa thêm liên từ vào giữa chủ ngữ và động từ chính khiến câu bị sai ngữ pháp và không thành câu đơn."
+        }
+    },
+    {
+        "level": "easy",
+        "levelLabel": "Part 1: Cơ bản",
+        "q": "Identify the sentence structure: 'Sarah and Tom visited the science museum yesterday.'",
+        "options": [
+            "A simple sentence with a compound subject (S1 and S2 + V)",
+            "A compound sentence with two independent clauses",
+            "A complex sentence with a subordinate clause",
+            "A compound-complex sentence"
+        ],
+        "answer": "A simple sentence with a compound subject (S1 and S2 + V)",
+        "exp": {
+            "translations": [
+                "A. Một câu đơn có chủ ngữ ghép (S1 and S2 + V)",
+                "B. Một câu ghép có hai mệnh đề độc lập",
+                "C. Một câu phức có một mệnh đề phụ thuộc",
+                "D. Một câu ghép phức"
+            ],
+            "sentenceTrans": "Sarah và Tom đã đến thăm bảo tàng khoa học ngày hôm qua.",
+            "whyCorrect": "Chọn A vì dù có hai danh từ 'Sarah and Tom' nối với nhau bằng 'and', chúng cùng đóng vai trò làm một cụm chủ ngữ ghép cho một động từ duy nhất ('visited') — đúng công thức 'S1 and S2 V' của câu đơn.",
+            "whyWrong": "B sai vì phía sau 'and' không có động từ thứ hai để tạo mệnh đề độc lập; C và D sai vì không có liên từ phụ thuộc."
+        }
+    },
+    {
+        "level": "easy",
+        "levelLabel": "Part 1: Cơ bản",
+        "q": "The train from Hanoi ______ at the station ten minutes ago.",
+        "options": [
+            "arrived",
+            "so it arrived",
+            "while it arrived",
+            "yet it arrived"
+        ],
+        "answer": "arrived",
+        "exp": {
+            "translations": [
+                "A. arrived: đã đến (động từ chính của câu đơn)",
+                "B. so it arrived: vì vậy nó đã đến (thừa liên từ và đại từ)",
+                "C. while it arrived: trong khi nó đã đến (tạo mệnh đề phụ thuộc)",
+                "D. yet it arrived: tuy nhiên nó đã đến (thừa liên từ và đại từ)"
+            ],
+            "sentenceTrans": "Chuyến tàu từ Hà Nội đã đến nhà ga cách đây mười phút.",
+            "whyCorrect": "Chọn A vì 'The train from Hanoi' là cụm chủ ngữ duy nhất của câu đơn, cần một động từ chính chia ở quá khứ đơn ('arrived' đi với 'ten minutes ago').",
+            "whyWrong": "B, C, D đều chèn thêm liên từ và đại từ 'it', phá vỡ cấu trúc một mệnh đề độc lập của câu đơn."
+        }
+    },
+    {
+        "level": "easy",
+        "levelLabel": "Part 1: Cơ bản",
+        "q": "Which sentence has the pattern 'S + V1 and V2' (still a simple sentence)?",
+        "options": [
+            "Linda washed the dishes and cleaned the kitchen floor.",
+            "Linda washed the dishes, and her brother cleaned the floor.",
+            "Linda washed the dishes before she cleaned the floor.",
+            "Although Linda was tired, she cleaned the kitchen floor."
+        ],
+        "answer": "Linda washed the dishes and cleaned the kitchen floor.",
+        "exp": {
+            "translations": [
+                "A. Linda rửa bát và lau sàn bếp. (Câu đơn: 1 chủ ngữ 'Linda' thực hiện 2 hành động 'washed ... and cleaned ...')",
+                "B. Linda rửa bát, và em trai cô ấy lau sàn. (Câu ghép: 2 chủ ngữ riêng biệt)",
+                "C. Linda rửa bát trước khi cô ấy lau sàn. (Câu phức: dùng liên từ phụ thuộc 'before')",
+                "D. Mặc dù Linda mệt, cô ấy vẫn lau sàn bếp. (Câu phức: dùng liên từ phụ thuộc 'Although')"
+            ],
+            "sentenceTrans": "Linda đã rửa bát và lau sàn nhà bếp.",
+            "whyCorrect": "Chọn A vì đây là dạng mở rộng của câu đơn ('S V and V'): chỉ có một chủ ngữ 'Linda' làm chủ cho hai động từ nối bằng 'and', không có chủ ngữ thứ hai sau 'and'.",
+            "whyWrong": "B có chủ ngữ thứ hai 'her brother' nên là câu ghép; C và D có liên từ phụ thuộc nên là câu phức."
+        }
+    },
+    {
+        "level": "easy",
+        "levelLabel": "Part 1: Cơ bản",
+        "q": "All the students in class 12A ______ hard for the upcoming university entrance exam.",
+        "options": [
+            "are studying",
+            "but they are studying",
+            "when they study",
+            "so they study"
+        ],
+        "answer": "are studying",
+        "exp": {
+            "translations": [
+                "A. are studying: đang học tập (động từ chính tạo câu đơn)",
+                "B. but they are studying: nhưng họ đang học (sai ngữ pháp vì không có mệnh đề trước 'but')",
+                "C. when they study: khi họ học (mệnh đề phụ thuộc)",
+                "D. so they study: vì vậy họ học (sai ngữ pháp vì thiếu vế nguyên nhân)"
+            ],
+            "sentenceTrans": "Tất cả học sinh lớp 12A đang học tập chăm chỉ cho kỳ thi tuyển sinh đại học sắp tới.",
+            "whyCorrect": "Chọn A để hoàn chỉnh mệnh đề độc lập duy nhất với chủ ngữ số nhiều 'All the students in class 12A' và động từ 'are studying'.",
+            "whyWrong": "B, C, D đều biến vị ngữ thành một mệnh đề có liên từ, làm câu mất động từ chính."
+        }
+    },
+    {
+        "level": "easy",
+        "levelLabel": "Part 1: Cơ bản",
+        "q": "How many independent clauses does a simple sentence contain?",
+        "options": [
+            "Only one independent clause",
+            "Two independent clauses joined by 'but'",
+            "One independent clause and one dependent clause",
+            "At least two dependent clauses"
+        ],
+        "answer": "Only one independent clause",
+        "exp": {
+            "translations": [
+                "A. Chỉ một mệnh đề độc lập duy nhất",
+                "B. Hai mệnh đề độc lập nối với nhau bằng 'but'",
+                "C. Một mệnh đề độc lập và một mệnh đề phụ thuộc",
+                "D. Ít nhất hai mệnh đề phụ thuộc"
+            ],
+            "sentenceTrans": "Một câu đơn bao gồm bao nhiêu mệnh đề độc lập?",
+            "whyCorrect": "Chọn A vì theo định nghĩa lý thuyết: 'Một câu đơn gồm một mệnh đề độc lập' (Only one independent clause).",
+            "whyWrong": "B là định nghĩa của câu ghép (Compound sentence); C là định nghĩa của câu phức (Complex sentence); D không tạo thành câu hoàn chỉnh."
+        }
+    },
+    {
+        "level": "easy",
+        "levelLabel": "Part 1: Cơ bản",
+        "q": "My father ______ coffee every morning before work.",
+        "options": [
+            "drinks",
+            "and drinks",
+            "because drinks",
+            "so drinks"
+        ],
+        "answer": "drinks",
+        "exp": {
+            "translations": [
+                "A. drinks: uống (động từ chia ngôi thứ 3 số ít)",
+                "B. and drinks: và uống (thừa liên từ 'and')",
+                "C. because drinks: bởi vì uống (sai ngữ pháp)",
+                "D. so drinks: vì vậy uống (sai ngữ pháp)"
+            ],
+            "sentenceTrans": "Bố tôi uống cà phê mỗi buổi sáng trước khi đi làm.",
+            "whyCorrect": "Chọn A vì 'before work' ở đây chỉ là cụm giới từ chỉ thời gian (không phải mệnh đề), nên cả câu chỉ có 1 chủ ngữ 'My father' + 1 động từ 'drinks' tạo thành câu đơn.",
+            "whyWrong": "B, C, D đều thêm liên từ không cần thiết giữa chủ ngữ và động từ."
+        }
+    },
+    {
+        "level": "easy",
+        "levelLabel": "Part 1: Cơ bản",
+        "q": "Which of the following is NOT a compound or complex sentence (i.e., it is a SIMPLE sentence)?",
+        "options": [
+            "Despite the heavy rain, the match continued.",
+            "Although it rained heavily, the match continued.",
+            "It rained heavily, yet the match continued.",
+            "The match continued because the rain stopped."
+        ],
+        "answer": "Despite the heavy rain, the match continued.",
+        "exp": {
+            "translations": [
+                "A. Mặc cho cơn mưa lớn, trận đấu vẫn tiếp tục. (Câu đơn: 'Despite the heavy rain' chỉ là cụm giới từ, chỉ có 1 mệnh đề 'the match continued')",
+                "B. Mặc dù trời mưa to, trận đấu vẫn tiếp tục. (Câu phức: chứa liên từ phụ thuộc 'Although')",
+                "C. Trời mưa to, tuy nhiên trận đấu vẫn tiếp tục. (Câu ghép: chứa liên từ kết hợp 'yet')",
+                "D. Trận đấu tiếp tục vì trời đã tạnh mưa. (Câu phức: chứa liên từ phụ thuộc 'because')"
+            ],
+            "sentenceTrans": "Câu nào sau đây KHÔNG phải là câu ghép hay câu phức (tức là câu đơn)?",
+            "whyCorrect": "Chọn A vì 'Despite + cụm danh từ (the heavy rain)' chỉ là một cụm giới từ bổ ngữ, không chứa động từ chia thì, nên toàn câu chỉ có 1 mệnh đề độc lập duy nhất.",
+            "whyWrong": "B và D là câu phức; C là câu ghép."
+        }
+    },
+    {
+        "level": "easy",
+        "levelLabel": "Part 1: Cơ bản",
+        "q": "The little girl ______ a colorful picture of her family.",
+        "options": [
+            "drew",
+            "while she drew",
+            "but she drew",
+            "if she drew"
+        ],
+        "answer": "drew",
+        "exp": {
+            "translations": [
+                "A. drew: đã vẽ (động từ chính thì quá khứ đơn)",
+                "B. while she drew: trong khi cô bé vẽ (mệnh đề phụ thuộc)",
+                "C. but she drew: nhưng cô bé vẽ (sai cấu trúc câu đơn)",
+                "D. if she drew: nếu cô bé vẽ (mệnh đề điều kiện)"
+            ],
+            "sentenceTrans": "Cô bé đã vẽ một bức tranh đầy màu sắc về gia đình mình.",
+            "whyCorrect": "Chọn A để tạo một mệnh đề độc lập duy nhất gồm chủ ngữ 'The little girl' và động từ 'drew'.",
+            "whyWrong": "B, C, D đều đưa thêm liên từ và chủ ngữ lặp lại 'she'."
+        }
+    },
+    {
+        "level": "medium",
+        "levelLabel": "Part 2: Trung bình",
+        "q": "Choose the simple sentence that combines these two ideas: 'Jack opened the door. Jack walked into the room.'",
+        "options": [
+            "Jack opened the door and walked into the room.",
+            "Jack opened the door, and he walked into the room.",
+            "When Jack opened the door, he walked into the room.",
+            "Jack opened the door before he walked into the room."
+        ],
+        "answer": "Jack opened the door and walked into the room.",
+        "exp": {
+            "translations": [
+                "A. Jack mở cửa và bước vào phòng. (Câu đơn dạng S + V1 and V2)",
+                "B. Jack mở cửa, và anh ấy bước vào phòng. (Câu ghép: 2 mệnh đề độc lập)",
+                "C. Khi Jack mở cửa, anh ấy bước vào phòng. (Câu phức: mệnh đề 'When')",
+                "D. Jack mở cửa trước khi anh ấy bước vào phòng. (Câu phức: mệnh đề 'before')"
+            ],
+            "sentenceTrans": "Chọn câu đơn kết hợp hai ý: 'Jack mở cửa. Jack bước vào phòng.'",
+            "whyCorrect": "Chọn A vì giữ nguyên một chủ ngữ 'Jack' thực hiện liên tiếp hai động từ 'opened ... and walked ...' mà không lặp lại chủ ngữ, tạo thành câu đơn.",
+            "whyWrong": "B là câu ghép vì có dấu phẩy + 'and' + chủ ngữ 'he'; C và D là câu phức vì dùng liên từ phụ thuộc."
+        }
+    },
+    {
+        "level": "medium",
+        "levelLabel": "Part 2: Trung bình",
+        "q": "______ the terrible traffic jam, Mr. Nam arrived at the conference on time. (Form a SIMPLE sentence)",
+        "options": [
+            "In spite of",
+            "Although",
+            "Even though",
+            "Because"
+        ],
+        "answer": "In spite of",
+        "exp": {
+            "translations": [
+                "A. In spite of (+ cụm danh từ): Mặc dù (tạo cụm giới từ trong câu đơn)",
+                "B. Although (+ mệnh đề S + V): Mặc dù (tạo câu phức)",
+                "C. Even though (+ mệnh đề S + V): Mặc dù (tạo câu phức)",
+                "D. Because (+ mệnh đề S + V): Bởi vì (tạo câu phức)"
+            ],
+            "sentenceTrans": "Mặc dù tắc đường khủng khiếp, ông Nam vẫn đến hội nghị đúng giờ.",
+            "whyCorrect": "Chọn 'In spite of' vì phía sau chỗ trống chỉ là cụm danh từ 'the terrible traffic jam' (không có động từ), giúp câu giữ nguyên cấu trúc câu đơn 1 mệnh đề.",
+            "whyWrong": "B, C, D đều là liên từ phụ thuộc bắt buộc đi với một mệnh đề (S + V) và tạo thành câu phức."
+        }
+    },
+    {
+        "level": "medium",
+        "levelLabel": "Part 2: Trung bình",
+        "q": "Both the manager and his assistants ______ the new marketing proposal carefully.",
+        "options": [
+            "have reviewed",
+            "and they have reviewed",
+            "because they reviewed",
+            "yet they reviewed"
+        ],
+        "answer": "have reviewed",
+        "exp": {
+            "translations": [
+                "A. have reviewed: đã xem xét (động từ chính của câu đơn có chủ ngữ kép)",
+                "B. and they have reviewed: và họ đã xem xét (thừa liên từ)",
+                "C. because they reviewed: bởi vì họ đã xem xét (tạo mệnh đề phụ thuộc)",
+                "D. yet they reviewed: tuy nhiên họ đã xem xét (thừa liên từ)"
+            ],
+            "sentenceTrans": "Cả người quản lý và các trợ lý của ông ấy đều đã xem xét bản đề xuất tiếp thị mới một cách cẩn thận.",
+            "whyCorrect": "Chọn A vì 'Both the manager and his assistants' là một chủ ngữ ghép (compound subject) trong một câu đơn, đi trực tiếp với động từ chia số nhiều 'have reviewed'.",
+            "whyWrong": "B, C, D đều thêm liên từ và đại từ 'they' sai cấu trúc."
+        }
+    },
+    {
+        "level": "medium",
+        "levelLabel": "Part 2: Trung bình",
+        "q": "Which sentence is a SIMPLE sentence?",
+        "options": [
+            "Having finished all her homework, Mai went to bed early.",
+            "After Mai finished all her homework, she went to bed early.",
+            "Mai finished all her homework, so she went to bed early.",
+            "Mai went to bed early because she had finished her homework."
+        ],
+        "answer": "Having finished all her homework, Mai went to bed early.",
+        "exp": {
+            "translations": [
+                "A. Hoàn thành xong toàn bộ bài tập về nhà, Mai đi ngủ sớm. (Câu đơn: cụm phân từ mở đầu + 1 mệnh đề độc lập)",
+                "B. Sau khi Mai làm xong hết bài tập, cô ấy đi ngủ sớm. (Câu phức: dùng 'After')",
+                "C. Mai làm xong hết bài tập, vì vậy cô ấy đi ngủ sớm. (Câu ghép: dùng 'so')",
+                "D. Mai đi ngủ sớm vì cô ấy đã làm xong bài tập. (Câu phức: dùng 'because')"
+            ],
+            "sentenceTrans": "Câu nào sau đây là một câu đơn?",
+            "whyCorrect": "Chọn A vì 'Having finished all her homework' là cụm phân từ (participial phrase) không có chủ ngữ và động từ chia thì riêng, nên cả câu chỉ có 1 mệnh đề độc lập duy nhất ('Mai went to bed early').",
+            "whyWrong": "B và D là câu phức; C là câu ghép."
+        }
+    },
+    {
+        "level": "medium",
+        "levelLabel": "Part 2: Trung bình",
+        "q": "During the summer vacation, my cousins and I ______ in Da Nang for two weeks.",
+        "options": [
+            "stayed",
+            "so we stayed",
+            "while we stayed",
+            "but we stayed"
+        ],
+        "answer": "stayed",
+        "exp": {
+            "translations": [
+                "A. stayed: đã ở lại (động từ chính thì quá khứ đơn)",
+                "B. so we stayed: vì vậy chúng tôi đã ở lại (thừa liên từ)",
+                "C. while we stayed: trong khi chúng tôi ở lại (mệnh đề phụ thuộc)",
+                "D. but we stayed: nhưng chúng tôi đã ở lại (thừa liên từ)"
+            ],
+            "sentenceTrans": "Trong suốt kỳ nghỉ hè, các anh chị em họ và tôi đã ở lại Đà Nẵng trong hai tuần.",
+            "whyCorrect": "Chọn A vì 'During the summer vacation' là cụm giới từ, 'my cousins and I' là chủ ngữ ghép, kết hợp với động từ 'stayed' tạo thành câu đơn hoàn chỉnh.",
+            "whyWrong": "B, C, D đều chèn thêm liên từ và đại từ làm hỏng cấu trúc câu đơn."
+        }
+    },
+    {
+        "level": "medium",
+        "levelLabel": "Part 2: Trung bình",
+        "q": "The scientist conducted the experiment ______ recorded all the results in her notebook.",
+        "options": [
+            "and",
+            "and she",
+            "so she",
+            "because she"
+        ],
+        "answer": "and",
+        "exp": {
+            "translations": [
+                "A. and: và (nối hai động từ cùng chung một chủ ngữ trong câu đơn: S + V1 and V2)",
+                "B. and she: và cô ấy (biến câu thành câu ghép nếu có dấu phẩy)",
+                "C. so she: vì vậy cô ấy (tạo mệnh đề kết quả)",
+                "D. because she: bởi vì cô ấy (tạo mệnh đề phụ thuộc)"
+            ],
+            "sentenceTrans": "Nhà khoa học đã tiến hành thí nghiệm và ghi chép lại toàn bộ kết quả vào sổ tay.",
+            "whyCorrect": "Chọn 'and' (không có đại từ 'she' và không có dấu phẩy) để nối hai vị ngữ động từ 'conducted ... and recorded ...' cho cùng chủ ngữ 'The scientist', giữ nguyên cấu trúc câu đơn.",
+            "whyWrong": "B, C, D đều đưa thêm chủ ngữ thứ hai 'she', chuyển sang cấu trúc hai mệnh đề."
+        }
+    },
+    {
+        "level": "medium",
+        "levelLabel": "Part 2: Trung bình",
+        "q": "To achieve high scores in IELTS, candidates ______ consistently every single day.",
+        "options": [
+            "must practice",
+            "so they must practice",
+            "although they practice",
+            "and they practice"
+        ],
+        "answer": "must practice",
+        "exp": {
+            "translations": [
+                "A. must practice: phải luyện tập (động từ khuyết thiếu + V-inf tạo câu đơn)",
+                "B. so they must practice: vì vậy họ phải luyện tập (thừa liên từ)",
+                "C. although they practice: mặc dù họ luyện tập (mệnh đề phụ thuộc)",
+                "D. and they practice: và họ luyện tập (thừa liên từ)"
+            ],
+            "sentenceTrans": "Để đạt điểm cao trong kỳ thi IELTS, thí sinh phải luyện tập đều đặn mỗi ngày.",
+            "whyCorrect": "Chọn A vì cụm động từ nguyên mẫu chỉ mục đích 'To achieve high scores in IELTS' không phải một mệnh đề; câu chỉ có 1 mệnh đề độc lập với chủ ngữ 'candidates' và động từ 'must practice'.",
+            "whyWrong": "B, C, D đều thêm liên từ và đại từ 'they' sai ngữ pháp."
+        }
+    },
+    {
+        "level": "medium",
+        "levelLabel": "Part 2: Trung bình",
+        "q": "Identify the sentence type: 'Neither the teacher nor the students were aware of the schedule change.'",
+        "options": [
+            "Simple sentence",
+            "Compound sentence",
+            "Complex sentence",
+            "Fragment (incomplete sentence)"
+        ],
+        "answer": "Simple sentence",
+        "exp": {
+            "translations": [
+                "A. Câu đơn (Simple sentence)",
+                "B. Câu ghép (Compound sentence)",
+                "C. Câu phức (Complex sentence)",
+                "D. Câu què / mảnh câu chưa hoàn chỉnh"
+            ],
+            "sentenceTrans": "Xác định loại câu: 'Cả giáo viên lẫn học sinh đều không biết về sự thay đổi lịch trình.'",
+            "whyCorrect": "Chọn A vì cấu trúc 'Neither S1 nor S2' chỉ đóng vai trò làm một chủ ngữ kép cho một động từ duy nhất ('were'), nên đây vẫn là một câu đơn.",
+            "whyWrong": "B sai vì không có hai mệnh đề độc lập; C sai vì không có mệnh đề phụ thuộc; D sai vì câu hoàn toàn đầy đủ chủ - vị."
+        }
+    },
+    {
+        "level": "medium",
+        "levelLabel": "Part 2: Trung bình",
+        "q": "______ of his sudden illness, the keynote speaker had to cancel his flight to Tokyo. (Form a SIMPLE sentence)",
+        "options": [
+            "Because",
+            "Since",
+            "As",
+            "Owing to"
+        ],
+        "answer": "Because",
+        "exp": {
+            "translations": [
+                "A. Because (kết hợp với 'of' có sẵn phía sau -> 'Because of' + cụm danh từ): Bởi vì",
+                "B. Since (không đi với 'of'): Bởi vì",
+                "C. As (không đi với 'of'): Bởi vì",
+                "D. Owing to (thừa giới từ 'of' nếu điền vào): Bởi vì"
+            ],
+            "sentenceTrans": "Bởi vì cơn bạo bệnh bất ngờ của mình, diễn giả chính đã phải hủy chuyến bay tới Tokyo.",
+            "whyCorrect": "Chọn 'Because' vì sau chỗ trống đã có sẵn giới từ 'of' -> tạo thành giới từ kép 'Because of + cụm danh từ (his sudden illness)', giúp câu giữ nguyên cấu trúc câu đơn 1 mệnh đề.",
+            "whyWrong": "B và C không bao giờ đi kèm giới từ 'of'; D đã có sẵn 'to' nên nếu điền sẽ bị thừa 'of' ('Owing to of' là sai)."
+        }
+    },
+    {
+        "level": "medium",
+        "levelLabel": "Part 2: Trung bình",
+        "q": "The new smartphone model offers a faster processor, a brighter screen, ______ a longer battery life.",
+        "options": [
+            "and",
+            "and it offers",
+            "so it offers",
+            "while it offers"
+        ],
+        "answer": "and",
+        "exp": {
+            "translations": [
+                "A. and: và (nối các tân ngữ đồng đẳng trong một câu đơn)",
+                "B. and it offers: và nó cung cấp (biến thành câu ghép)",
+                "C. so it offers: vì vậy nó cung cấp (biến thành câu ghép)",
+                "D. while it offers: trong khi nó cung cấp (biến thành câu phức)"
+            ],
+            "sentenceTrans": "Mẫu điện thoại thông minh mới mang lại bộ vi xử lý nhanh hơn, màn hình sáng hơn và thời lượng pin dài hơn.",
+            "whyCorrect": "Chọn 'and' để liệt kê 3 cụm danh từ làm tân ngữ cho cùng một động từ 'offers', giữ cho câu là một câu đơn duy nhất.",
+            "whyWrong": "B, C, D đều lặp lại chủ ngữ và động từ ('it offers'), biến câu thành câu ghép hoặc câu phức."
+        }
+    },
+    {
+        "level": "hard",
+        "levelLabel": "Part 3: Nâng cao",
+        "q": "Which of the following is STILL a SIMPLE sentence despite its length?",
+        "options": [
+            "Exhausted by the twelve-hour flight, the delegates checked into the hotel, unpacked their luggage, and fell asleep immediately.",
+            "Because the delegates were exhausted by the twelve-hour flight, they checked into the hotel and fell asleep immediately.",
+            "The delegates were exhausted by the twelve-hour flight, so they checked into the hotel and fell asleep immediately.",
+            "After the delegates checked into the hotel and unpacked their luggage, they fell asleep immediately."
+        ],
+        "answer": "Exhausted by the twelve-hour flight, the delegates checked into the hotel, unpacked their luggage, and fell asleep immediately.",
+        "exp": {
+            "translations": [
+                "A. Kiệt sức sau chuyến bay 12 tiếng, các đại biểu nhận phòng khách sạn, dỡ hành lý và ngủ thiếp đi ngay lập tức. (Câu đơn: 1 cụm phân từ + 1 chủ ngữ 'the delegates' + chuỗi 3 động từ đồng đẳng)",
+                "B. Bởi vì các đại biểu kiệt sức sau chuyến bay 12 tiếng, họ nhận phòng và ngủ ngay. (Câu phức: chứa 'Because')",
+                "C. Các đại biểu kiệt sức sau chuyến bay 12 tiếng, vì vậy họ nhận phòng và ngủ ngay. (Câu ghép: chứa 'so')",
+                "D. Sau khi các đại biểu nhận phòng và dỡ hành lý, họ ngủ thiếp đi ngay lập tức. (Câu phức: chứa 'After')"
+            ],
+            "sentenceTrans": "Câu nào sau đây VẪN là một câu đơn mặc dù rất dài?",
+            "whyCorrect": "Chọn A vì dù câu dài nhưng chỉ có duy nhất một chủ ngữ 'the delegates' thực hiện chuỗi 3 động từ ('checked..., unpacked..., and fell...'), mở đầu bằng cụm phân từ 'Exhausted by...' không có chủ ngữ riêng.",
+            "whyWrong": "B và D là câu phức; C là câu ghép."
+        }
+    },
+    {
+        "level": "hard",
+        "levelLabel": "Part 3: Nâng cao",
+        "q": "Rewrite the complex sentence into a SIMPLE sentence: 'Although the startup lacked initial funding, it expanded rapidly.'",
+        "options": [
+            "Despite lacking initial funding, the startup expanded rapidly.",
+            "The startup lacked initial funding, yet it expanded rapidly.",
+            "Even though it lacked initial funding, the startup expanded rapidly.",
+            "The startup lacked initial funding; however, it expanded rapidly."
+        ],
+        "answer": "Despite lacking initial funding, the startup expanded rapidly.",
+        "exp": {
+            "translations": [
+                "A. Mặc dù thiếu nguồn vốn ban đầu, công ty khởi nghiệp vẫn mở rộng nhanh chóng. (Câu đơn: dùng 'Despite + V-ing')",
+                "B. Công ty khởi nghiệp thiếu vốn ban đầu, tuy nhiên nó vẫn mở rộng nhanh chóng. (Câu ghép: dùng 'yet')",
+                "C. Mặc dù nó thiếu vốn ban đầu, công ty khởi nghiệp vẫn mở rộng nhanh chóng. (Câu phức: dùng 'Even though')",
+                "D. Công ty khởi nghiệp thiếu vốn ban đầu; tuy nhiên, nó vẫn mở rộng nhanh chóng. (Câu ghép: dùng trạng từ liên kết 'however')"
+            ],
+            "sentenceTrans": "Viết lại câu phức sau thành CÂU ĐƠN: 'Mặc dù công ty khởi nghiệp thiếu vốn ban đầu, nó vẫn mở rộng nhanh chóng.'",
+            "whyCorrect": "Chọn A vì biến mệnh đề phụ thuộc 'Although the startup lacked...' thành cụm giới từ 'Despite lacking...', chỉ để lại một mệnh đề độc lập duy nhất 'the startup expanded rapidly'.",
+            "whyWrong": "B và D là câu ghép; C vẫn là câu phức."
+        }
+    },
+    {
+        "level": "hard",
+        "levelLabel": "Part 3: Nâng cao",
+        "q": "Not only the board of directors but also the chief financial officer ______ the proposed merger.",
+        "options": [
+            "supports",
+            "and they support",
+            "while supporting",
+            "so he supports"
+        ],
+        "answer": "supports",
+        "exp": {
+            "translations": [
+                "A. supports: ủng hộ (động từ chính chia theo chủ ngữ gần nhất trong câu đơn)",
+                "B. and they support: và họ ủng hộ (sai ngữ pháp câu đơn)",
+                "C. while supporting: trong khi ủng hộ (thiếu động từ chính cho mệnh đề)",
+                "D. so he supports: vì vậy ông ấy ủng hộ (sai ngữ pháp câu đơn)"
+            ],
+            "sentenceTrans": "Không chỉ ban giám đốc mà cả giám đốc tài chính cũng ủng hộ thương vụ sáp nhập được đề xuất.",
+            "whyCorrect": "Chọn A vì cấu trúc 'Not only A but also B' ở đây nối hai danh từ làm một chủ ngữ ghép (compound subject) trong một câu đơn duy nhất, động từ chia số ít 'supports' theo chủ ngữ gần nhất ('the chief financial officer').",
+            "whyWrong": "B, C, D đều làm câu thiếu động từ chính hoặc phá vỡ cấu trúc câu đơn."
+        }
+    },
+    {
+        "level": "hard",
+        "levelLabel": "Part 3: Nâng cao",
+        "q": "Which sentence contains an appositive phrase (cụm đồng vị ngữ) but remains a SIMPLE sentence?",
+        "options": [
+            "Dr. Aris, a renowned economist from Oxford University, published a groundbreaking paper on inflation.",
+            "Dr. Aris is a renowned economist from Oxford University, and he published a groundbreaking paper on inflation.",
+            "Dr. Aris, who is a renowned economist from Oxford University, published a groundbreaking paper on inflation.",
+            "Because Dr. Aris is a renowned economist, he published a groundbreaking paper on inflation."
+        ],
+        "answer": "Dr. Aris, a renowned economist from Oxford University, published a groundbreaking paper on inflation.",
+        "exp": {
+            "translations": [
+                "A. Tiến sĩ Aris, một nhà kinh tế học nổi tiếng từ Đại học Oxford, đã công bố một bài báo mang tính đột phá về lạm phát. (Câu đơn: cụm danh từ đồng vị nằm giữa hai dấu phẩy)",
+                "B. Tiến sĩ Aris là một nhà kinh tế học nổi tiếng từ Đại học Oxford, và ông đã công bố một bài báo đột phá. (Câu ghép: nối bằng ', and')",
+                "C. Tiến sĩ Aris, người là một nhà kinh tế học nổi tiếng..., đã công bố một bài báo đột phá. (Câu phức: chứa mệnh đề quan hệ 'who is...')",
+                "D. Bởi vì Tiến sĩ Aris là một nhà kinh tế học nổi tiếng, ông đã công bố một bài báo đột phá. (Câu phức: chứa 'Because')"
+            ],
+            "sentenceTrans": "Câu nào chứa cụm đồng vị ngữ nhưng vẫn là một câu đơn?",
+            "whyCorrect": "Chọn A vì 'a renowned economist from Oxford University' là cụm danh từ đồng vị (không chứa động từ chia thì), nên toàn câu chỉ có 1 mệnh đề độc lập ('Dr. Aris ... published ...').",
+            "whyWrong": "B là câu ghép; C là câu phức chứa mệnh đề tính ngữ; D là câu phức chứa mệnh đề trạng ngữ."
+        }
+    },
+    {
+        "level": "hard",
+        "levelLabel": "Part 3: Nâng cao",
+        "q": "______ the rising cost of raw materials, many local manufacturers had to raise product prices. (Keep it a SIMPLE sentence)",
+        "options": [
+            "Due to",
+            "Because",
+            "Since",
+            "Now that"
+        ],
+        "answer": "Due to",
+        "exp": {
+            "translations": [
+                "A. Due to (+ cụm danh từ): Do, bởi vì (tạo cụm giới từ trong câu đơn)",
+                "B. Because (+ mệnh đề): Bởi vì (tạo câu phức)",
+                "C. Since (+ mệnh đề): Bởi vì (tạo câu phức)",
+                "D. Now that (+ mệnh đề): Vì giờ đây (tạo câu phức)"
+            ],
+            "sentenceTrans": "Do chi phí nguyên vật liệu thô tăng cao, nhiều nhà sản xuất trong nước đã phải tăng giá sản phẩm.",
+            "whyCorrect": "Chọn 'Due to' vì 'the rising cost of raw materials' là một cụm danh từ (không có động từ chia thì), giúp câu giữ nguyên là một câu đơn.",
+            "whyWrong": "B, C, D đều là liên từ phụ thuộc chỉ đi với mệnh đề (S + V)."
+        }
+    },
+    {
+        "level": "hard",
+        "levelLabel": "Part 3: Nâng cao",
+        "q": "The architectural design of the new museum, along with its sustainable energy features, ______ international praise.",
+        "options": [
+            "has won",
+            "and it has won",
+            "which has won",
+            "so it has won"
+        ],
+        "answer": "has won",
+        "exp": {
+            "translations": [
+                "A. has won: đã giành được (động từ chính của câu đơn, chia số ít theo chủ ngữ chính 'The architectural design')",
+                "B. and it has won: và nó đã giành được (sai cấu trúc câu đơn)",
+                "C. which has won: cái mà đã giành được (tạo mệnh đề quan hệ khiến câu chính thiếu động từ)",
+                "D. so it has won: vì vậy nó đã giành được (sai cấu trúc câu đơn)"
+            ],
+            "sentenceTrans": "Thiết kế kiến trúc của bảo tàng mới, cùng với các tính năng năng lượng bền vững của nó, đã giành được sự khen ngợi quốc tế.",
+            "whyCorrect": "Chọn A vì cụm 'along with its sustainable energy features' chỉ là cụm giới từ xen giữa; câu chỉ có 1 chủ ngữ chính 'The architectural design' + 1 động từ 'has won' -> câu đơn.",
+            "whyWrong": "B và D thừa liên từ; C biến vị ngữ thành mệnh đề phụ thuộc làm câu bị cụt."
+        }
+    },
+    {
+        "level": "hard",
+        "levelLabel": "Part 3: Nâng cao",
+        "q": "Which transformation turns this compound sentence into a SIMPLE sentence? 'The storm subsided, and the rescue team immediately began searching for survivors.'",
+        "options": [
+            "The storm having subsided, the rescue team immediately began searching for survivors.",
+            "When the storm subsided, the rescue team immediately began searching for survivors.",
+            "The storm subsided; consequently, the rescue team immediately began searching for survivors.",
+            "As soon as the storm subsided, the rescue team immediately began searching for survivors."
+        ],
+        "answer": "The storm having subsided, the rescue team immediately began searching for survivors.",
+        "exp": {
+            "translations": [
+                "A. Cơn bão đã tan, đội cứu hộ lập tức bắt đầu tìm kiếm người sống sót. (Câu đơn: dùng cấu trúc tuyệt đối nominative absolute 'The storm having subsided' + 1 mệnh đề chính)",
+                "B. Khi cơn bão tan, đội cứu hộ lập tức bắt đầu tìm kiếm người sống sót. (Câu phức: dùng 'When')",
+                "C. Cơn bão đã tan; do đó, đội cứu hộ lập tức bắt đầu tìm kiếm. (Câu ghép: dùng trạng từ liên kết 'consequently')",
+                "D. Ngay khi cơn bão tan, đội cứu hộ lập tức bắt đầu tìm kiếm. (Câu phức: dùng 'As soon as')"
+            ],
+            "sentenceTrans": "Cách biến đổi nào chuyển câu ghép sau thành CÂU ĐƠN: 'Cơn bão đã tan, và đội cứu hộ lập tức bắt đầu tìm kiếm người sống sót.'?",
+            "whyCorrect": "Chọn A vì cấu trúc phân từ tuyệt đối ('The storm having subsided') không phải là một mệnh đề có động từ chia thì, nên toàn câu chỉ còn lại duy nhất một mệnh đề độc lập -> câu đơn.",
+            "whyWrong": "B và D là câu phức; C là câu ghép."
+        }
+    },
+    {
+        "level": "hard",
+        "levelLabel": "Part 3: Nâng cao",
+        "q": "Neither bribery nor intimidation ______ the determined investigative journalist from publishing the truth.",
+        "options": [
+            "could deter",
+            "and they could deter",
+            "although it deterred",
+            "so it deterred"
+        ],
+        "answer": "could deter",
+        "exp": {
+            "translations": [
+                "A. could deter: có thể ngăn cản (động từ chính của câu đơn)",
+                "B. and they could deter: và chúng có thể ngăn cản (thừa liên từ)",
+                "C. although it deterred: mặc dù nó ngăn cản (tạo mệnh đề phụ thuộc)",
+                "D. so it deterred: vì vậy nó ngăn cản (thừa liên từ)"
+            ],
+            "sentenceTrans": "Cả hối lộ lẫn đe dọa đều không thể ngăn cản nhà báo điều tra kiên định ấy công bố sự thật.",
+            "whyCorrect": "Chọn A để hoàn thiện câu đơn với chủ ngữ ghép 'Neither bribery nor intimidation' và vị ngữ 'could deter...'.",
+            "whyWrong": "B, C, D đều làm sai cấu trúc câu đơn."
+        }
+    },
+    {
+        "level": "hard",
+        "levelLabel": "Part 3: Nâng cao",
+        "q": "Identify the sentence type: 'With climate change accelerating rapidly, coastal cities must invest heavily in flood defenses.'",
+        "options": [
+            "Simple sentence",
+            "Compound sentence",
+            "Complex sentence",
+            "Compound-complex sentence"
+        ],
+        "answer": "Simple sentence",
+        "exp": {
+            "translations": [
+                "A. Câu đơn (Simple sentence)",
+                "B. Câu ghép (Compound sentence)",
+                "C. Câu phức (Complex sentence)",
+                "D. Câu ghép phức (Compound-complex sentence)"
+            ],
+            "sentenceTrans": "Xác định loại câu: 'Với việc biến đổi khí hậu đang tăng tốc nhanh chóng, các thành phố ven biển phải đầu tư mạnh vào hệ thống phòng chống lũ lụt.'",
+            "whyCorrect": "Chọn A vì vế đầu 'With climate change accelerating rapidly' chỉ là một cụm giới từ (With + O + V-ing), không có động từ chia thì, nên cả câu chỉ có 1 mệnh đề độc lập duy nhất ('coastal cities must invest...').",
+            "whyWrong": "B, C, D sai vì câu không hề có mệnh đề thứ hai."
+        }
+    },
+    {
+        "level": "hard",
+        "levelLabel": "Part 3: Nâng cao",
+        "q": "In order to minimize carbon emissions, the factory upgraded its machinery ______ adopted clean solar power.",
+        "options": [
+            "and",
+            "and it",
+            "so it",
+            "because it"
+        ],
+        "answer": "and",
+        "exp": {
+            "translations": [
+                "A. and: và (nối hai động từ quá khứ 'upgraded' và 'adopted' trong một câu đơn)",
+                "B. and it: và nó (tạo mệnh đề độc lập thứ hai -> câu ghép)",
+                "C. so it: vì vậy nó (tạo câu ghép)",
+                "D. because it: bởi vì nó (tạo câu phức)"
+            ],
+            "sentenceTrans": "Nhằm giảm thiểu lượng khí thải carbon, nhà máy đã nâng cấp máy móc và áp dụng năng lượng mặt trời sạch.",
+            "whyCorrect": "Chọn 'and' để giữ cấu trúc câu đơn dạng 'S + V1 and V2' (một chủ ngữ 'the factory' thực hiện hai hành động 'upgraded' và 'adopted').",
+            "whyWrong": "B, C, D đều thêm chủ ngữ 'it', chuyển sang câu có 2 mệnh đề."
+        }
+    }
+];
+
+        function shuffleArray(array) {
+            let arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        let quizData = [];
+        let userAnswers = {};
+        let isSubmitted = false;
+
+        function initQuiz() {
+            quizData = shuffleArray(quizDataRaw).map(item => ({
+                ...item,
+                shuffledOpts: shuffleArray(item.options)
+            }));
+
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = '';
+
+            quizData.forEach((qData, qIndex) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = `question-${qIndex}`;
+
+                const cardHeader = document.createElement('div');
+                cardHeader.className = 'card-header-badge';
+
+                const badgeGroup = document.createElement('div');
+                badgeGroup.className = 'badge-group';
+
+                const qNum = document.createElement('div');
+                qNum.className = 'question-number';
+                qNum.innerText = `Câu ${qIndex + 1} / ${quizData.length}`;
+
+                const levelTag = document.createElement('div');
+                levelTag.className = `level-indicator level-${qData.level}`;
+                levelTag.innerText = qData.levelLabel;
+
+                badgeGroup.appendChild(qNum);
+                badgeGroup.appendChild(levelTag);
+
+                const statusBadge = document.createElement('div');
+                statusBadge.className = 'status-badge';
+                statusBadge.id = `badge-${qIndex}`;
+
+                cardHeader.appendChild(badgeGroup);
+                cardHeader.appendChild(statusBadge);
+
+                const qText = document.createElement('div');
+                qText.className = 'question-text';
+                qText.innerHTML = qData.q;
+
+                card.appendChild(cardHeader);
+                card.appendChild(qText);
+
+                const optsGrid = document.createElement('div');
+                optsGrid.className = 'options-grid';
+                const prefixes = ['A', 'B', 'C', 'D'];
+
+                qData.shuffledOpts.forEach((opt, optIdx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.id = `opt-${qIndex}-${optIdx}`;
+                    btn.onclick = () => handleSelectAnswer(qIndex, opt, btn);
+
+                    const prefix = document.createElement('span');
+                    prefix.className = 'option-prefix';
+                    prefix.innerText = prefixes[optIdx];
+
+                    const textSpan = document.createElement('span');
+                    textSpan.innerHTML = opt;
+
+                    btn.appendChild(prefix);
+                    btn.appendChild(textSpan);
+                    optsGrid.appendChild(btn);
+                });
+                card.appendChild(optsGrid);
+
+                const expBox = document.createElement('div');
+                expBox.className = 'explanation-box';
+                expBox.id = `explanation-${qIndex}`;
+
+                expBox.innerHTML = `
+                    <div class="explanation-title">
+                        💡 PHẦN GIẢI THÍCH CHI TIẾT (Ms Ngoc Hai FTU)
+                    </div>
+                    <div class="exp-section">
+                        <strong>1. Phân tích nghĩa 4 phương án:</strong>
+                        <ul class="exp-options-list">
+                            ${qData.exp.translations.map(t => `<li>${t}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="exp-section">
+                        <strong>2. Dịch nghĩa toàn câu:</strong><br>
+                        <em>"${qData.exp.sentenceTrans}"</em>
+                    </div>
+                    <div class="exp-section">
+                        <strong>3. Tại sao chọn đáp án đúng?</strong><br>
+                        ${qData.exp.whyCorrect}
+                    </div>
+                    <div class="exp-section">
+                        <strong>4. Giải thích tại sao 3 đáp án còn lại sai:</strong><br>
+                        ${qData.exp.whyWrong}
+                    </div>
+                `;
+                card.appendChild(expBox);
+                container.appendChild(card);
+            });
+            updateProgress();
+            updateTotalVisibleCount();
+        }
+
+        function handleSelectAnswer(qIndex, selectedOpt, btn) {
+            if (isSubmitted) return;
+
+            const card = document.getElementById(`question-${qIndex}`);
+            const buttons = card.querySelectorAll('.option-btn');
+
+            buttons.forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+
+            userAnswers[qIndex] = selectedOpt;
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const answeredCount = Object.keys(userAnswers).length;
+            const total = quizData.length;
+            const pct = (answeredCount / total) * 100;
+            document.getElementById('progressBar').style.width = `${pct}%`;
+            document.getElementById('progressText').innerText = `${answeredCount}/${total}`;
+        }
+
+        function updateTotalVisibleCount() {
+            const cards = document.querySelectorAll('.question-card:not(.hidden)');
+            document.getElementById('totalVisibleCount').innerText = cards.length;
+        }
+
+        document.getElementById('submitBtn').addEventListener('click', () => {
+            const total = quizData.length;
+            const answeredCount = Object.keys(userAnswers).length;
+
+            if (answeredCount < total) {
+                const confirmSubmit = confirm(`Em mới hoàn thành ${answeredCount}/${total} câu. Em có chắc chắn muốn nộp bài để xem điểm không?`);
+                if (!confirmSubmit) return;
+            }
+
+            isSubmitted = true;
+            let score = 0;
+            let wrongCount = 0;
+
+            quizData.forEach((qData, qIndex) => {
+                const card = document.getElementById(`question-${qIndex}`);
+                const expBox = document.getElementById(`explanation-${qIndex}`);
+                const badge = document.getElementById(`badge-${qIndex}`);
+                const userChoice = userAnswers[qIndex] || "";
+
+                const buttons = card.querySelectorAll('.option-btn');
+                buttons.forEach(b => {
+                    b.classList.add('locked');
+                    b.style.cursor = 'default';
+                });
+
+                const isCorrect = (userChoice === qData.answer);
+
+                buttons.forEach(b => {
+                    b.classList.remove('selected');
+                    const textSpan = b.querySelector('span:last-child');
+                    if (textSpan.innerHTML.trim() === qData.answer || textSpan.innerText.trim() === qData.answer) {
+                        b.classList.add('correct');
+                    } else if ((textSpan.innerHTML.trim() === userChoice || textSpan.innerText.trim() === userChoice) && !isCorrect) {
+                        b.classList.add('wrong');
+                    }
+                });
+
+                if (isCorrect) {
+                    score++;
+                    badge.className = 'status-badge correct';
+                    badge.innerText = '✓ ĐÚNG';
+                    card.dataset.result = 'correct';
+                } else {
+                    wrongCount++;
+                    badge.className = 'status-badge wrong';
+                    badge.innerText = '✗ SAI';
+                    card.dataset.result = 'wrong';
+                    card.classList.add('shake-card');
+                }
+
+                expBox.classList.add('active');
+            });
+
+            if (score >= total * 0.7) {
+                playSound('correct');
+                confetti({ particleCount: 220, spread: 110, origin: { y: 0.6 } });
+            } else {
+                playSound('wrong');
+            }
+
+            document.getElementById('wrongCount').innerText = wrongCount;
+            document.getElementById('filterBar').classList.add('active');
+            document.getElementById('statsLabel').innerText = '🎯 Kết quả kiểm tra';
+            document.getElementById('submitContainer').style.display = 'none';
+
+            document.getElementById('scoreDisplay').innerText = `${score}/${total}`;
+            let feedback = "";
+            let icon = "🏆";
+            if (score === total) {
+                feedback = "XUẤT SẮC TUYỆT ĐỐI! Em đã chinh phục trọn vẹn 30 câu của chuyên đề này! 👑✨";
+                icon = "🌟";
+            } else if (score >= total * 0.8) {
+                feedback = "RẤT TUYỆT VỜI! Em phân biệt cấu trúc câu cực kỳ chắc chắn! 🎉";
+                icon = "🔥";
+            } else if (score >= total * 0.5) {
+                feedback = "KHÁ TỐT! Hãy bấm lọc xem các câu làm sai để ghi nhớ kỹ những bẫy ngữ pháp nhé! 💪";
+                icon = "👏";
+            } else {
+                feedback = "CỐ GẮNG THÊM NHÉ! Hãy đọc kĩ phần phân tích giải thích của Ms Ngoc Hai FTU bên dưới để nắm vững cấu trúc! 📚";
+                icon = "🌱";
+            }
+
+            document.getElementById('feedbackText').innerText = feedback;
+            document.getElementById('modalIcon').innerText = icon;
+            document.getElementById('scoreModal').classList.add('active');
+        });
+
+        function reviewWrongAnswers() {
+            document.getElementById('scoreModal').classList.remove('active');
+            filterQuestionsResult('wrong');
+        }
+
+        function reviewAllAnswers() {
+            document.getElementById('scoreModal').classList.remove('active');
+            filterQuestionsResult('all');
+        }
+
+        function filterQuestionsResult(type) {
+            const cards = document.querySelectorAll('.question-card');
+            const btnAll = document.getElementById('btnFilterAll');
+            const btnWrong = document.getElementById('btnFilterWrong');
+
+            if (type === 'wrong') {
+                btnWrong.classList.add('active');
+                btnAll.classList.remove('active');
+                cards.forEach(c => {
+                    if (c.dataset.result === 'wrong') {
+                        c.classList.remove('hidden');
+                    } else {
+                        c.classList.add('hidden');
+                    }
+                });
+            } else {
+                btnAll.classList.add('active');
+                btnWrong.classList.remove('active');
+                cards.forEach(c => c.classList.remove('hidden'));
+            }
+            updateTotalVisibleCount();
+        }
+
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
